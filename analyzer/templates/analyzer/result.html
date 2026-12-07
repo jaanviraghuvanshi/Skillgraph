@@ -1,0 +1,380 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SkillGraph | Career Analysis</title>
+    <link rel="stylesheet" href="{% static 'analyzer/style.css' %}">
+    <style>
+        .results {
+            max-width: 1000px;
+            margin: 45px auto;
+            padding: 25px;
+            color: white;
+        }
+        .result-panel {
+            background: #151a35;
+            border: 1px solid #292f55;
+            border-radius: 16px;
+            padding: 25px;
+            margin: 22px 0;
+        }
+        .score {
+            font-size: 52px;
+            font-weight: bold;
+            color: #a78bfa;
+        }
+        .progress {
+            height: 12px;
+            background: #303653;
+            border-radius: 20px;
+            overflow: hidden;
+            margin: 15px 0;
+        }
+        .progress-fill {
+            height: 100%;
+            background: #8b6cff;
+            border-radius: 20px;
+        }
+        .skill-tag {
+            display: inline-block;
+            padding: 9px 13px;
+            margin: 5px;
+            border-radius: 20px;
+            background: #292f55;
+            color: #ded5ff;
+        }
+        .missing-tag {
+            background: #493044;
+            color: #ffc6d6;
+        }
+        .back {
+            color: #b9a7ff;
+            text-decoration: none;
+        }
+        .category {
+            margin: 15px 0;
+        }
+        .category h3 {
+            color: #b9a7ff;
+        }
+    </style>
+</head>
+<body>
+<main class="results">
+
+    <a class="back" href="{% url 'dashboard' %}">
+        ← Back to Dashboard
+    </a>
+
+    <h1>Your Career Intelligence Report</h1>
+    <p>Here is your skill analysis for {{ career }}.</p>
+
+    <section class="result-panel">
+        <h2>Career Readiness Score</h2>
+    
+<section class="result-panel">
+    <h2>What-If Career Simulator</h2>
+
+    <p style="color:#b9c0d8; line-height:1.7;">
+        Curious about how learning additional skills could
+        improve your career readiness? Try a hypothetical scenario.
+    </p>
+
+    <form method="POST" action="{% url 'simulate' %}">
+        {% csrf_token %}
+
+        <input
+            type="hidden"
+            name="original_skills"
+            value="{{ skills|join:', ' }}"
+        >
+
+        <input
+            type="hidden"
+            name="career"
+            value="{{ career }}"
+        >
+
+        <label for="hypothetical_skills"
+               style="display:block; margin:20px 0 10px;">
+            Skills you might learn
+        </label>
+
+        <textarea
+            id="hypothetical_skills"
+            name="hypothetical_skills"
+            placeholder="Example: Statistics, Scikit-learn, Deep Learning"
+            required
+            style="
+                width:100%;
+                min-height:110px;
+                box-sizing:border-box;
+                padding:14px;
+                border-radius:10px;
+                background:#0e1329;
+                color:white;
+                border:1px solid #353c65;
+                font:inherit;
+            "
+        ></textarea>
+
+        <button
+            type="submit"
+            style="
+                margin-top:15px;
+                padding:13px 20px;
+                border:0;
+                border-radius:9px;
+                background:#8b6cff;
+                color:white;
+                font-weight:bold;
+                cursor:pointer;
+            "
+        >
+            Simulate My Career Growth →
+        </button>
+    </form>
+</section>
+
+
+        <div class="score">{{ score }}%</div>
+
+        <div class="progress">
+            <div class="progress-fill"
+                 style="width: {{ score }}%;">
+            </div>
+        </div>
+
+        <p>
+            You currently match {{ matched_skills|length }}
+            out of {{ total_required }} required skills.
+        </p>
+
+        <small>
+            This score measures skill coverage against our
+            predefined career requirements. It is not a job
+            guarantee or a professional assessment.
+        </small>
+    </section>
+
+    <section class="result-panel">
+        <h2>Recognised Skills</h2>
+
+        {% for skill in skills %}
+            <span class="skill-tag">{{ skill }}</span>
+        {% empty %}
+            <p>No recognised skills found.</p>
+        {% endfor %}
+    </section>
+
+    <section class="result-panel">
+        <h2>Skill Categories</h2>
+
+        {% for category, items in categories.items %}
+            <div class="category">
+                <h3>{{ category }}</h3>
+                {% for skill in items %}
+                    <span class="skill-tag">{{ skill }}</span>
+                {% endfor %}
+            </div>
+        {% endfor %}
+    </section>
+
+    <section class="result-panel">
+        <h2>Skills You Already Match</h2>
+
+        {% for skill in matched_skills %}
+            <span class="skill-tag">{{ skill }}</span>
+        {% empty %}
+            <p>No matching skills yet. Start with the missing skills below.</p>
+        {% endfor %}
+    </section>
+
+    <section class="result-panel">
+        <h2>Skills You Should Learn Next</h2>
+
+        {% for skill in missing_skills %}
+            <span class="skill-tag missing-tag">{{ skill }}</span>
+        {% empty %}
+            <p>Excellent! You match all the skills in this career profile.</p>
+        {% endfor %}
+    </section>
+
+<section class="result-panel">
+    <h2>Skill Dependency Graph</h2>
+
+<section class="result-panel">
+    <h2>Your Personalised Learning Roadmap</h2>
+
+    <p style="color:#b9c0d8; line-height:1.7;">
+        Follow this suggested order to develop the missing
+        skills for your {{ career }} career goal.
+    </p>
+
+    {% if roadmap %}
+        <div style="margin-top:25px;">
+
+            {% for item in roadmap %}
+                <div style="
+                    background:#0e1329;
+                    border:1px solid #353c65;
+                    border-radius:14px;
+                    padding:20px;
+                    margin-bottom:16px;
+                ">
+
+                    <div style="
+                        color:#b9a7ff;
+                        font-size:13px;
+                        font-weight:bold;
+                    ">
+                        LEARNING STEP {{ item.step }}
+                    </div>
+
+                    <h3 style="margin:10px 0;">
+                        {{ item.skill }}
+                    </h3>
+
+                    <span style="
+                        display:inline-block;
+                        background:#292f55;
+                        color:#d8cbff;
+                        padding:6px 11px;
+                        border-radius:20px;
+                        font-size:12px;
+                    ">
+                        {{ item.status }}
+                    </span>
+
+                    <p style="
+                        color:#b9c0d8;
+                        line-height:1.6;
+                        margin-bottom:8px;
+                    ">
+                        {{ item.reason }}
+                    </p>
+
+                    {% if item.prerequisites %}
+                        <p style="color:#9da5c3; font-size:13px;">
+                            Prerequisites:
+                            {% for prerequisite in item.prerequisites %}
+                                {{ prerequisite }}{% if not forloop.last %}, {% endif %}
+                            {% endfor %}
+                        </p>
+                    {% endif %}
+
+                </div>
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+        <p style="color:#64d9a1;">
+            Excellent! You already match all the skills
+            in this career profile.
+        </p>
+    {% endif %}
+</section>
+
+
+    <p style="color:#b9c0d8; line-height:1.7;">
+        Explore how the skills required for {{ career }}
+        connect with one another.
+    </p>
+
+    <div style="display:flex; gap:20px; flex-wrap:wrap; margin:18px 0;">
+        <span style="color:#64d9a1;">● Skills you know</span>
+        <span style="color:#b79aff;">● Skills to learn</span>
+    </div>
+
+    <div id="skill-network"
+         style="height:500px; width:100%; background:#0e1329;
+                border-radius:12px; border:1px solid #353c65;">
+    </div>
+
+    <p style="color:#9da5c3; font-size:13px; margin-top:15px;">
+        An arrow indicates a recommended prerequisite relationship.
+        Move nodes around and zoom to explore the graph.
+    </p>
+</section>
+
+{{ graph_data|json_script:"skill-graph-data" }}
+
+    <a class="back" href="{% url 'dashboard' %}">
+        Analyse another career →
+    </a>
+
+</main>
+</body>
+
+<script src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js"></script>
+
+<script>
+    const graphElement = document.getElementById("skill-network");
+    const graphData = JSON.parse(
+        document.getElementById("skill-graph-data").textContent
+    );
+
+    if (typeof vis !== "undefined") {
+        const nodes = new vis.DataSet(graphData.nodes);
+        const edges = new vis.DataSet(graphData.edges);
+
+        const data = {
+            nodes: nodes,
+            edges: edges
+        };
+
+        const options = {
+            nodes: {
+                shape: "box",
+                margin: 12,
+                font: {
+                    color: "#ffffff",
+                    size: 15
+                },
+                borderWidth: 2
+            },
+
+            edges: {
+                color: {
+                    color: "#8d83b5",
+                    highlight: "#c4b5fd"
+                },
+                width: 2,
+                smooth: {
+                    type: "cubicBezier"
+                }
+            },
+
+            physics: {
+                stabilization: {
+                    iterations: 150
+                },
+                barnesHut: {
+                    gravitationalConstant: -3000,
+                    springLength: 160
+                }
+            },
+
+            interaction: {
+                hover: true,
+                zoomView: true,
+                dragView: true
+            }
+        };
+
+        new vis.Network(graphElement, data, options);
+
+    } else {
+        graphElement.innerHTML =
+            "<p style='color:white;padding:20px;'>Graph library could not load. Check your internet connection.</p>";
+    }
+</script>
+
+</body>
+</html>
+
+</html>

@@ -1,0 +1,81 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>SkillGraph | {{ skill.name }}</title>
+    <style>
+        body{font-family:Arial;background:#f4f6fb;padding:30px;color:#20243a}
+        .container{max-width:900px;margin:auto}
+        .card{background:white;padding:20px;margin:15px 0;border-radius:12px;box-shadow:0 3px 12px #0001}
+        a,button{background:#6558d3;color:white;padding:10px 14px;border:0;border-radius:7px;text-decoration:none;cursor:pointer}
+        .sub{background:#f7f7fc;padding:14px;margin:10px 0;border-radius:8px}
+        .status{font-weight:bold;color:#6558d3}
+        button{font-size:14px}
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>{{ skill.name }} Learning Path</h1>
+    <p>{{ skill.description }}</p>
+
+    {% if student_skill %}
+    <div class="card">
+        <h3>Your Skill Assessment</h3>
+        <p>Claimed level: {{ student_skill.get_claimed_level_display }}</p>
+        <p>Assessed level: {{ student_skill.get_assessed_level_display|default:"Not assessed" }}</p>
+        <p>Assessment score: {{ student_skill.assessment_score }}%</p>
+    </div>
+    {% endif %}
+
+    {% for topic in topics %}
+    <div class="card">
+        <h2>{{ forloop.counter }}. {{ topic.title }}</h2>
+        <p>{{ topic.description }}</p>
+
+        {% for subtopic in topic.subtopics.all %}
+        <div class="sub">
+            <h3>{{ subtopic.title }}</h3>
+            <p>{{ subtopic.description }}</p>
+
+            {% if subtopic.progress %}
+                <p class="status">
+                    Status: {{ subtopic.progress.get_status_display }}
+                </p>
+                <p>Latest score: {{ subtopic.progress.latest_score }}%</p>
+                <p>Attempts: {{ subtopic.progress.attempts_count }}</p>
+                {% if subtopic.progress.weak_areas %}
+                    <p>Areas to revise: {{ subtopic.progress.weak_areas|join:", " }}</p>
+                {% endif %}
+            {% else %}
+                <p class="status">Not Started</p>
+            {% endif %}
+
+            {% if subtopic.progress.status == "verified" %}
+                <p>Verified successfully!</p>
+            {% else %}
+                <form method="post" action="{% url 'mark_topic_complete' subtopic.id %}">
+                    {% csrf_token %}
+                    <button type="submit">Mark as Completed</button>
+                </form>
+            {% endif %}
+
+            <a href="{% url 'topic_assessment' skill.id subtopic.id %}">
+                {% if subtopic.progress.status == "needs_revision" %}
+                    Retake Assessment
+                {% else %}
+                    Take Topic Test
+                {% endif %}
+            </a>
+        </div>
+        {% empty %}
+            <p>No subtopics added yet.</p>
+        {% endfor %}
+    </div>
+    {% empty %}
+        <div class="card">No learning topics available.</div>
+    {% endfor %}
+
+    <a href="{% url 'learning_dashboard' %}">Back to Learning Dashboard</a>
+</div>
+</body>
+</html>

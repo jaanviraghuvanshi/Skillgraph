@@ -1,0 +1,84 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SkillGraph | Login</title>
+    <link rel="stylesheet" href="{% static 'analyzer/style.css' %}">
+    <style>
+        .auth-box {
+            max-width: 440px;
+            margin: 75px auto;
+            padding: 30px;
+            background: #151a35;
+            border: 1px solid #292f55;
+            border-radius: 18px;
+            color: white;
+        }
+        .auth-box input {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 13px;
+            margin: 9px 0 20px;
+            border-radius: 9px;
+            border: 1px solid #353c65;
+            background: #0e1329;
+            color: white;
+        }
+        .auth-box button {
+            width: 100%;
+            padding: 14px;
+            border: 0;
+            border-radius: 9px;
+            background: #8b6cff;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .auth-box a { color: #b9a7ff; }
+    </style>
+</head>
+<body>
+    <main class="auth-box">
+        <h1>Welcome Back</h1>
+        <p style="color:#aab0c5;">Login to continue your SkillGraph journey.</p>
+
+        {% if form.errors %}
+            <p style="color:#ff9aaf;">
+                Username or password is incorrect. Please try again.
+            </p>
+        {% endif %}
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <label for="id_username">Username</label>
+            <input
+                type="text"
+                name="username"
+                id="id_username"
+                autocomplete="username"
+                required
+            >
+
+            <label for="id_password">Password</label>
+            <input
+                type="password"
+                name="password"
+                id="id_password"
+                autocomplete="current-password"
+                required
+            >
+
+            <button type="submit">Login</button>
+        </form>
+
+        <p>
+            Don't have an account?
+            <a href="{% url 'signup' %}">Sign up</a>
+        </p>
+    </main>
+</body>
+</html>

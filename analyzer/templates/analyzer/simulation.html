@@ -1,0 +1,180 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SkillGraph | What-If Simulation</title>
+    <link rel="stylesheet" href="{% static 'analyzer/style.css' %}">
+
+    <style>
+        .simulation {
+            max-width: 950px;
+            margin: 50px auto;
+            padding: 25px;
+            color: white;
+        }
+
+        .panel {
+            background: #151a35;
+            border: 1px solid #292f55;
+            border-radius: 16px;
+            padding: 25px;
+            margin: 22px 0;
+        }
+
+        .comparison {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .score {
+            font-size: 45px;
+            font-weight: bold;
+            color: #a78bfa;
+            margin: 12px 0;
+        }
+
+        .change {
+            color: #64d9a1;
+            font-size: 22px;
+            font-weight: bold;
+        }
+
+        .tag {
+            display: inline-block;
+            padding: 9px 13px;
+            margin: 5px;
+            border-radius: 20px;
+            background: #292f55;
+            color: #ded5ff;
+        }
+
+        .back {
+            color: #b9a7ff;
+            text-decoration: none;
+        }
+
+        @media(max-width:650px) {
+            .comparison {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<main class="simulation">
+
+    <a href="javascript:history.back()" class="back">
+        ← Back
+    </a>
+
+    <h1>Your What-If Simulation</h1>
+
+    <p style="color:#b9c0d8;">
+        Career goal: {{ career }}
+    </p>
+
+    {% if error %}
+
+        <section class="panel">
+            <h2>Unable to run simulation</h2>
+            <p>{{ error }}</p>
+            <a href="{% url 'dashboard' %}" class="back">
+                Return to Dashboard
+            </a>
+        </section>
+
+    {% else %}
+
+        <section class="panel">
+            <h2>Career Readiness Comparison</h2>
+
+            <div class="comparison">
+
+                <div>
+                    <p>Original Score</p>
+                    <div class="score">{{ original_score }}%</div>
+                    <small>Before learning new skills</small>
+                </div>
+
+                <div>
+                    <p>Simulated Score</p>
+                    <div class="score">{{ simulated_score }}%</div>
+                    <small>After adding hypothetical skills</small>
+                </div>
+
+            </div>
+
+            <hr style="border-color:#353c65; margin:25px 0;">
+
+            {% if score_change > 0 %}
+                <div class="change">
+                    +{{ score_change }} percentage points
+                </div>
+                <p style="color:#b9c0d8;">
+                    Your simulated career-readiness score improved!
+                </p>
+            {% elif score_change == 0 %}
+                <div class="change">
+                    No score change
+                </div>
+                <p style="color:#b9c0d8;">
+                    The added skills did not change your career
+                    skill-coverage score.
+                </p>
+            {% else %}
+                <p style="color:#ffc6d6;">
+                    Your score decreased. Review the simulation input.
+                </p>
+            {% endif %}
+        </section>
+
+        <section class="panel">
+            <h2>Hypothetical Skills Added</h2>
+
+            {% for skill in new_skills %}
+                <span class="tag">{{ skill }}</span>
+            {% endfor %}
+        </section>
+
+        <section class="panel">
+            <h2>Newly Matched Career Skills</h2>
+
+            {% for skill in newly_matched %}
+                <span class="tag">{{ skill }}</span>
+            {% empty %}
+                <p>No additional career requirements were matched.</p>
+            {% endfor %}
+        </section>
+
+        <section class="panel">
+            <h2>Skills Still Missing</h2>
+
+            {% for skill in remaining_missing %}
+                <span class="tag">{{ skill }}</span>
+            {% empty %}
+                <p>Excellent! All defined career requirements are matched.</p>
+            {% endfor %}
+        </section>
+
+        <p style="color:#9da5c3; font-size:13px;">
+            This is a hypothetical calculation based on predefined
+            career requirements. Your original skill profile has
+            not been changed or saved.
+        </p>
+
+    {% endif %}
+
+    <a href="{% url 'dashboard' %}" class="back">
+        ← Return to Dashboard
+    </a>
+
+</main>
+
+</body>
+</html>

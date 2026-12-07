@@ -1,0 +1,71 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>SkillGraph | Learning History</title>
+    <style>
+        body{font-family:Arial;background:#f4f6fb;padding:30px;color:#20243a}
+        .container{max-width:950px;margin:auto}
+        .card{background:white;padding:20px;margin:14px 0;border-radius:12px;box-shadow:0 3px 12px #0001}
+        a{background:#6558d3;color:white;padding:10px 15px;border-radius:7px;text-decoration:none;display:inline-block}
+        small{color:#666}
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>My Activity History</h1>
+
+    <div class="card">
+        <h2>Assessment History</h2>
+        {% for attempt in attempts %}
+            <p><strong>{{ attempt.skill.name }}</strong>
+            {% if attempt.topic %} - {{ attempt.topic.title }}{% endif %}</p>
+            <p>Score: {{ attempt.score }}% |
+                {% if attempt.passed %}Passed{% else %}Needs Improvement{% endif %}
+            </p>
+            <small>{{ attempt.completed_at|date:"d M Y, h:i A" }}</small>
+            <hr>
+        {% empty %}
+            <p>No assessment attempts yet.</p>
+        {% endfor %}
+    </div>
+
+    <div class="card">
+        <h2>Learning Progress History</h2>
+        {% for progress in progress_records %}
+            <p><strong>{{ progress.topic.skill.name }}</strong> - {{ progress.topic.title }}</p>
+            <p>Status: {{ progress.get_status_display }}</p>
+            <p>Latest score: {{ progress.latest_score }}% |
+               Best score: {{ progress.best_score }}%</p>
+            <p>Attempts: {{ progress.attempts_count }}</p>
+            <small>Updated: {{ progress.updated_at|date:"d M Y, h:i A" }}</small>
+            <hr>
+        {% empty %}
+            <p>No learning progress recorded yet.</p>
+        {% endfor %}
+    </div>
+
+    <div class="card">
+        <h2>Career Analysis History</h2>
+        {% for record in career_records %}
+            <p><strong>{{ record.career }}</strong></p>
+            <p>Readiness score: {{ record.score }}%</p>
+            <p>Skills: {{ record.skills|join:", " }}</p>
+            <small>{{ record.created_at|date:"d M Y, h:i A" }}</small>
+            <hr>
+        {% empty %}
+            <p>No career analyses recorded yet.</p>
+        {% endfor %}
+    </div>
+
+    <a href="{% url 'learning_dashboard' %}">Back to Learning Dashboard</a>
+</div>
+</body>
+</html>
+<a href="{% url 'learning_dashboard' %}">
+    Back to Learning Dashboard
+</a>
+
+<a href="{% url 'dashboard' %}">
+    Back to Career Dashboard
+</a>

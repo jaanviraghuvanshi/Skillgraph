@@ -1,0 +1,66 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>SkillGraph | Assessment</title>
+    <style>
+        body{font-family:Arial;background:#f4f6fb;padding:30px;color:#20243a}
+        .container{max-width:800px;margin:auto}
+        .card{background:white;padding:22px;margin:16px 0;border-radius:12px;box-shadow:0 3px 12px #0001}
+        label{display:block;padding:9px;margin:5px 0;background:#f5f5fa;border-radius:7px;cursor:pointer}
+        button{background:#6558d3;color:white;padding:12px 22px;border:0;border-radius:7px;cursor:pointer}
+        select{padding:9px;border-radius:7px}
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>Skill Assessment</h1>
+    <h2>{{ skill.name }}</h2>
+
+    {% if topic %}
+        <h3>Topic: {{ topic.title }}</h3>
+    {% else %}
+        <p>Answer these questions to assess your current skill level.</p>
+    {% endif %}
+
+    {% if error %}
+        <div class="card">{{ error }}</div>
+    {% else %}
+    <form method="post">
+        {% csrf_token %}
+
+        {% if not topic %}
+        <div class="card">
+            <h3>What is your claimed proficiency?</h3>
+            <select name="claimed_level" required>
+                <option value="beginner">Beginner</option>
+                <option value="intermediate">Intermediate</option>
+                <option value="advanced">Advanced</option>
+            </select>
+        </div>
+        {% endif %}
+
+        {% for question in questions %}
+        <div class="card">
+            <h3>Q{{ forloop.counter }}. {{ question.question_text }}</h3>
+
+            {% for option in question.options %}
+            <label>
+                <input type="radio"
+                       name="question_{{ question.id }}"
+                       value="{{ option }}"
+                       required>
+                {{ option }}
+            </label>
+            {% endfor %}
+        </div>
+        {% endfor %}
+
+        <button type="submit">Submit Assessment</button>
+    </form>
+    {% endif %}
+
+    <p><a href="{% url 'learning_dashboard' %}">Back to Dashboard</a></p>
+</div>
+</body>
+</html>

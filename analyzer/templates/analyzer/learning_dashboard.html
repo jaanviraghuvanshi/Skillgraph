@@ -1,0 +1,99 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>SkillGraph | Learning Dashboard</title>
+    <style>
+        body{font-family:Arial;background:#f4f6fb;margin:0;padding:30px;color:#20243a}
+        .container{max-width:1000px;margin:auto}
+        .card{background:white;padding:22px;margin:15px 0;border-radius:14px;box-shadow:0 3px 12px #0001}
+        .bar{height:12px;background:#e5e7eb;border-radius:10px;overflow:hidden}
+        .fill{height:100%;background:#6558d3}
+        a,button{background:#6558d3;color:white;padding:10px 16px;border:0;border-radius:7px;text-decoration:none;display:inline-block;cursor:pointer}
+        .top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap}
+        small{color:#666}
+        .recommendation{padding:15px;margin:12px 0;background:#f5f5fa;border-radius:10px}
+        .recommendation h3{margin-top:0}
+    </style>
+</head>
+<body>
+<div class="container">
+
+    <div class="top">
+        <div>
+            <h1>My Learning Dashboard</h1>
+            <p>Track your skills. Verify your knowledge. Build your career.</p>
+        </div>
+        <a href="{% url 'learning_history' %}">View History</a>
+    </div>
+
+    <div class="card">
+        <h2>Overall Verified Progress</h2>
+        <h1>{{ overall_progress }}%</h1>
+        <div class="bar">
+            <div class="fill" style="width:{{ overall_progress }}%"></div>
+        </div>
+        <p>{{ verified_topics }} of {{ total_topics }} topics verified</p>
+    </div>
+
+    <h2>Explore Skills</h2>
+
+    {% for item in skill_data %}
+    <div class="card">
+        <h2>{{ item.skill.name }}</h2>
+        <p>{{ item.skill.description }}</p>
+        <p>{{ item.verified }} / {{ item.total }} topics verified</p>
+        <div class="bar">
+            <div class="fill" style="width:{{ item.percentage }}%"></div>
+        </div>
+        <p><strong>{{ item.percentage }}% complete</strong></p>
+        <a href="{% url 'skill_learning' item.skill.id %}">Explore Learning Path</a>
+        <a href="{% url 'initial_assessment' item.skill.id %}">Take Skill Assessment</a>
+    </div>
+    {% empty %}
+    <div class="card">No skills available yet.</div>
+    {% endfor %}
+
+    <!-- NEW: RECOMMENDATIONS -->
+    <div class="card">
+        <h2>Recommended Next Steps</h2>
+
+        {% for item in recommendations %}
+        <div class="recommendation">
+            <h3>{{ item.title }}</h3>
+
+            <strong>
+                {{ item.topic.skill.name }} - {{ item.topic.title }}
+            </strong>
+
+            <p>{{ item.reason }}</p>
+
+            <a href="{% url 'topic_assessment' item.topic.skill.id item.topic.id %}">
+                {{ item.action }}
+            </a>
+        </div>
+        {% empty %}
+        <p>Excellent! All available topics are verified.</p>
+        {% endfor %}
+    </div>
+
+    <div class="card">
+        <h2>Recent Assessment Attempts</h2>
+
+        {% for attempt in recent_attempts %}
+            <p>
+                {{ attempt.skill.name }}
+                {% if attempt.topic %} - {{ attempt.topic.title }}{% endif %}
+                | Score: {{ attempt.score }}%
+                | {% if attempt.passed %}Passed{% else %}Needs Improvement{% endif %}
+            </p>
+        {% empty %}
+            <p>No assessments attempted yet.</p>
+        {% endfor %}
+    </div>
+
+    <a href="{% url 'dashboard' %}">Back to Career Dashboard</a>
+
+</div>
+</body>
+</html>

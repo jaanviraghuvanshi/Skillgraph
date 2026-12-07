@@ -1,0 +1,73 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>SkillGraph | Assessment Result</title>
+    <style>
+        body{font-family:Arial;background:#f4f6fb;padding:30px;color:#20243a}
+        .container{max-width:800px;margin:auto}
+        .card{background:white;padding:24px;margin:16px 0;border-radius:12px;box-shadow:0 3px 12px #0001}
+        .score{font-size:42px;font-weight:bold;color:#6558d3}
+        a{background:#6558d3;color:white;padding:11px 16px;border-radius:7px;text-decoration:none;display:inline-block;margin:5px}
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="card">
+        <h1>Assessment Result</h1>
+        <h2>{{ skill.name }}</h2>
+        {% if topic %}
+            <p>Topic: {{ topic.title }}</p>
+        {% else %}
+            <p>Initial Skill Assessment</p>
+        {% endif %}
+
+        <div class="score">{{ score }}%</div>
+        <p>{{ attempt.correct_answers }} correct out of {{ attempt.total_questions }} questions</p>
+
+        {% if passed %}
+            <h2>Assessment Passed!</h2>
+            {% if topic %}
+                <p>Your topic has been verified successfully.</p>
+            {% else %}
+                <p>Your skill assessment is complete.</p>
+            {% endif %}
+        {% else %}
+            <h2>More Practice Needed</h2>
+            <p>Review the weak areas below and try again.</p>
+        {% endif %}
+    </div>
+
+    <div class="card">
+        <h2>Areas to Improve</h2>
+        {% for area in weak_areas %}
+            <p>• {{ area }}</p>
+        {% empty %}
+            <p>Great work! No weak areas identified.</p>
+        {% endfor %}
+    </div>
+
+    <div class="card">
+        <h2>Question Review</h2>
+        {% for answer in attempt.answers.all %}
+            <p><strong>{{ answer.question.question_text }}</strong></p>
+            <p>Your answer: {{ answer.selected_answer }}</p>
+            <p>Correct answer: {{ answer.question.correct_answer }}</p>
+            <p>{% if answer.is_correct %}Correct{% else %}Incorrect{% endif %}</p>
+            <p>{{ answer.question.explanation }}</p>
+            <hr>
+        {% endfor %}
+    </div>
+
+    {% if topic %}
+        <a href="{% url 'topic_assessment' skill.id topic.id %}">Retake Test</a>
+        <a href="{% url 'skill_learning' skill.id %}">Back to Learning Path</a>
+    {% else %}
+        <a href="{% url 'initial_assessment' skill.id %}">Retake Assessment</a>
+        <a href="{% url 'skill_learning' skill.id %}">View Learning Path</a>
+    {% endif %}
+
+    <a href="{% url 'learning_dashboard' %}">Dashboard</a>
+</div>
+</body>
+</html>

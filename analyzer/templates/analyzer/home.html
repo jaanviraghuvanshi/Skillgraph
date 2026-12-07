@@ -1,0 +1,152 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SkillGraph | Career Intelligence</title>
+    <link rel="stylesheet" href="{% static 'analyzer/style.css' %}">
+</head>
+<body>
+
+<nav class="navbar">
+    <div class="logo">Skill<span>Graph.</span></div>
+
+    <div class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#about">About</a>
+
+        {% if user.is_authenticated %}
+            <a href="{% url 'dashboard' %}">Career Dashboard</a>
+            <a href="{% url 'learning_dashboard' %}">Learning Dashboard</a>
+
+            <form method="POST" action="{% url 'logout' %}" style="display:inline;">
+                {% csrf_token %}
+                <button type="submit" class="primary-btn" style="border:0;cursor:pointer;">
+                    Logout
+                </button>
+            </form>
+        {% else %}
+            <a href="{% url 'signup' %}">Sign Up</a>
+            <a href="{% url 'login' %}">Login</a>
+            <a href="{% url 'signup' %}" class="primary-btn">Get Started</a>
+        {% endif %}
+    </div>
+</nav>
+
+<section class="hero">
+    <div class="hero-content">
+        <p class="tag">PERSONAL SKILL INTELLIGENCE PLATFORM</p>
+
+        <h1>Discover Your Skills.<br>
+            <span>Build Your Future.</span>
+        </h1>
+
+        <p class="hero-description">
+            Understand your strengths, identify skill gaps,
+            explore career opportunities and create a
+            personalised learning roadmap with SkillGraph.
+        </p>
+
+        {% if user.is_authenticated %}
+            <a href="{% url 'dashboard' %}" class="primary-btn">
+                Go to Dashboard →
+            </a>
+        {% else %}
+            <a href="{% url 'signup' %}" class="primary-btn">
+                Get Started →
+            </a>
+        {% endif %}
+    </div>
+
+    <div class="hero-card">
+        <div class="card-top">
+            <span>CAREER INTELLIGENCE</span>
+            <span class="live">● ACTIVE</span>
+        </div>
+
+        <h2>Your Skills. Your Future.</h2>
+
+        <div class="skill-item">
+            <span>Python</span>
+            <span class="skill-level">Programming</span>
+        </div>
+        <div class="skill-item">
+            <span>Machine Learning</span>
+            <span class="skill-level">AI / ML</span>
+        </div>
+        <div class="skill-item">
+            <span>SQL</span>
+            <span class="skill-level">Database</span>
+        </div>
+
+        <div class="card-bottom">
+            <span>Discover your career potential</span>
+            <span>✦</span>
+        </div>
+    </div>
+</section>
+
+<section class="features" id="features">
+    <p class="tag">WHAT WE OFFER</p>
+    <h2>One Platform. Smarter Career Decisions.</h2>
+
+    <div class="feature-grid">
+        <div class="feature-card">
+            <div class="feature-icon">🧠</div>
+            <h3>Skill Intelligence</h3>
+            <p>Discover and organise your technical skills using NLP.</p>
+        </div>
+
+        <div class="feature-card">
+            <div class="feature-icon">📊</div>
+            <h3>Career Readiness</h3>
+            <p>Understand how your skills match career requirements.</p>
+        </div>
+
+        <div class="feature-card">
+            <div class="feature-icon">🔗</div>
+            <h3>Skill Graph</h3>
+            <p>Explore relationships and prerequisites between skills.</p>
+        </div>
+
+        <div class="feature-card">
+            <div class="feature-icon">🗺️</div>
+            <h3>Learning Roadmap</h3>
+            <p>Discover what to learn next and in which order.</p>
+        </div>
+
+        <div class="feature-card">
+            <div class="feature-icon">🚀</div>
+            <h3>What-If Simulator</h3>
+            <p>Explore how acquiring new skills could change your career readiness.</p>
+        </div>
+
+        <div class="feature-card">
+            <div class="feature-icon">📈</div>
+            <h3>Progress Tracking</h3>
+            <p>Track your skill development and career progress over time.</p>
+        </div>
+    </div>
+</section>
+
+<section class="about" id="about">
+    <p class="tag">OUR PURPOSE</p>
+    <h2>Don't Just Choose a Career.<br>
+        <span>Prepare Yourself for It.</span>
+    </h2>
+    <p>
+        SkillGraph connects your existing abilities with
+        the skills required for your future career.
+    </p>
+</section>
+
+<footer>
+    <div class="logo">Skill<span>Graph.</span></div>
+    <p>Turning skills into opportunities.</p>
+    <p>© 2026 SkillGraph. All rights reserved.</p>
+</footer>
+
+</body>
+</html>

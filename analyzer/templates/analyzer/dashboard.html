@@ -1,0 +1,142 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SkillGraph | Dashboard</title>
+    <link rel="stylesheet" href="{% static 'analyzer/style.css' %}">
+    <style>
+        .dashboard { max-width: 1100px; margin: 50px auto; padding: 25px; }
+        .dashboard-header { margin-bottom: 35px; }
+        .dashboard-header h1 { font-size: 38px; margin-bottom: 10px; }
+        .dashboard-header p { color: #aab0c5; }
+        .dashboard-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 25px; }
+        .panel {
+            background: #151a35; border: 1px solid #292f55;
+            border-radius: 18px; padding: 28px;
+        }
+        .panel h2 { margin-top: 0; font-size: 21px; }
+        .field { margin: 22px 0; }
+        .field label { display: block; margin-bottom: 9px; color: #dce0f2; }
+        .field input, .field textarea, .field select {
+            width: 100%; box-sizing: border-box; padding: 14px;
+            border-radius: 10px; border: 1px solid #353c65;
+            background: #0e1329; color: white; font: inherit;
+        }
+        .field textarea { min-height: 130px; resize: vertical; }
+        .help { color: #9da5c3; font-size: 13px; margin-top: 8px; }
+        .primary-btn {
+            border: 0; border-radius: 10px; padding: 14px 22px;
+            background: #8b6cff; color: white; font-weight: 700;
+            cursor: pointer; width: 100%; font-size: 15px;
+        }
+        .primary-btn:hover { background: #7655ef; }
+        .feature-list { padding-left: 20px; color: #b9c0d8; line-height: 2.2; }
+        .tag {
+            display: inline-block; padding: 8px 12px; margin: 5px;
+            background: #24294b; color: #c9bbff; border-radius: 20px;
+            font-size: 13px;
+        }
+        .back-link { color: #b9a7ff; text-decoration: none; }
+        .back-link:hover { color: white; }
+
+        @media(max-width: 750px) {
+            .dashboard-grid { grid-template-columns: 1fr; }
+            .dashboard { margin: 20px auto; padding: 16px; }
+        }
+    </style>
+</head>
+<body>
+    <main class="dashboard">
+
+        <div style="display:flex; justify-content:space-between; gap:15px; flex-wrap:wrap;">
+            <a class="back-link" href="/">← Back to home</a>
+
+            <div style="display:flex; gap:15px; flex-wrap:wrap; align-items:center;">
+
+                <a class="back-link" href="{% url 'history' %}">
+                    My History
+                </a>
+
+                <!-- NEW: Learning Dashboard -->
+                <a class="back-link" href="{% url 'learning_dashboard' %}">
+                    My Learning Dashboard
+                </a>
+
+                <form method="POST" action="{% url 'logout' %}">
+                    {% csrf_token %}
+                    <button type="submit" style="
+                        background:transparent;
+                        border:0;
+                        color:#b9a7ff;
+                        cursor:pointer;
+                        font:inherit;
+                    ">Logout</button>
+                </form>
+            </div>
+        </div>
+
+        <header class="dashboard-header">
+            <h1>Your Skill Intelligence Dashboard</h1>
+            <p>Tell us what you know. SkillGraph will help you discover where you can go next.</p>
+        </header>
+
+        <section class="dashboard-grid">
+
+            <div class="panel">
+                <h2>Build Your Skill Profile</h2>
+
+                <form method="POST" action="{% url 'analyze' %}">
+                    {% csrf_token %}
+
+                    <div class="field">
+                        <label for="skills">Your current skills</label>
+                        <textarea id="skills" name="skills" placeholder="Example: Python, SQL, Pandas, Django, Machine Learning" required></textarea>
+                        <p class="help">Separate skills using commas. Add only skills you have some experience with.</p>
+                    </div>
+
+                    <div class="field">
+                        <label for="career">Your target career</label>
+                        <select id="career" name="career" required>
+                            <option value="">Select a career path</option>
+                            <option value="Data Analyst">Data Analyst</option>
+                            <option value="Data Scientist">Data Scientist</option>
+                            <option value="ML Engineer">Machine Learning Engineer</option>
+                            <option value="Backend Developer">Backend Developer</option>
+                            <option value="Full Stack Developer">Full Stack Developer</option>
+                        </select>
+                    </div>
+
+                    <button class="primary-btn" type="submit">Analyze My Skills →</button>
+                </form>
+            </div>
+
+            <div class="panel">
+                <h2>How SkillGraph Works</h2>
+                <p style="color:#aab0c5; line-height:1.7;">
+                    Your skills are compared with the skills commonly required
+                    for your selected career.
+                </p>
+
+                <ul class="feature-list">
+                    <li>Extract and categorise your skills</li>
+                    <li>Identify missing skills and prerequisites</li>
+                    <li>Calculate career readiness</li>
+                    <li>Generate a personalised learning roadmap</li>
+                    <li>Explore skill connections</li>
+                </ul>
+
+                <h3>Example skills</h3>
+                <span class="tag">Python</span>
+                <span class="tag">SQL</span>
+                <span class="tag">Machine Learning</span>
+                <span class="tag">Django</span>
+                <span class="tag">Pandas</span>
+            </div>
+
+        </section>
+    </main>
+</body>
+</html>
